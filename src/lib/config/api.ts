@@ -24,7 +24,9 @@ export const FRED_API_KEY = browser
 	? (import.meta.env?.VITE_FRED_API_KEY ?? '')
 	: (process.env.VITE_FRED_API_KEY ?? '');
 
-export const FRED_BASE_URL = 'https://api.stlouisfed.org/fred';
+export const FRED_BASE_URL = browser && import.meta.env?.DEV
+	? '/api/fred'
+	: 'https://api.stlouisfed.org/fred';
 
 /**
  * Check if we're in development mode
