@@ -6,6 +6,7 @@
  */
 
 import { FRED_API_KEY, FRED_BASE_URL, logger, fetchWithProxy } from '$lib/config/api';
+import type { FedBalanceData } from '$lib/types';
 
 export interface FredObservation {
 	date: string;
@@ -197,6 +198,45 @@ async function fetchTreasury10Y(): Promise<EconomicIndicator> {
 		unit,
 		date: observations[0]?.date || null
 	};
+}
+
+/**
+ * Historical peak of Fed balance sheet (April 2022, in millions)
+ */
+const FED_BALANCE_SHEET_PEAK_MILLIONS = 8_965_487;
+
+/**
+ * Fetch Federal Reserve Total Assets (Balance Sheet)
+ * Series: WALCL (weekly, in millions of dollars)
+ */
+export async function fetchFedBalance(): Promise<FedBalanceData | null> {
+	if (!isFredConfigured()) {
+		return null;
+	}
+
+	try {
+		const observations = await fetchFredSeries('WALCL');
+		const currentRaw = parseValue(observations[0]);
+		const previousRaw = parseValue(observations[1]);
+
+		if (currentRaw === null) {
+			return null;
+		}
+
+		const value = currentRaw / 1_000_000;
+		const previousValue = previousRaw !== null ? previousRaw / 1_000_000 : null;
+		const change = previousValue !== null ? value - previousValue : 0;
+		const changePercent =
+			previousValue !== null && previousValue !== 0
+				? ((value - previousValue) / previousValue) * 100
+				: 0;
+		const percentOfMax = (currentRaw / FED_BALANCE_SHEET_PEAK_MILLIONS) * 100;
+
+		return { value, change, changePercent, percentOfMax };
+	} catch (error) {
+		logger.error('FRED API', 'Error fetching Fed balance sheet:', error);
+		return null;
+	}
 }
 
 /**
