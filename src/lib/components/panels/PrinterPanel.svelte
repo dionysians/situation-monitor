@@ -1,18 +1,11 @@
 <script lang="ts">
 	import { Panel } from '$lib/components/common';
+	import { fedBalance } from '$lib/stores';
 
-	interface Props {
-		data?: {
-			value: number;
-			change: number;
-			changePercent: number;
-			percentOfMax: number;
-		} | null;
-		loading?: boolean;
-		error?: string | null;
-	}
-
-	let { data = null, loading = false, error = null }: Props = $props();
+	const state = $derived($fedBalance);
+	const data = $derived(state.data);
+	const loading = $derived(state.loading);
+	const error = $derived(state.error);
 
 	const isExpanding = $derived(data && data.change > 0);
 	const status = $derived(isExpanding ? 'PRINTER ON' : 'PRINTER OFF');
