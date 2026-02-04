@@ -72,8 +72,10 @@ export {
 export {
 	fedIndicators,
 	fedNews,
+	fedBalance,
 	isFedLoading,
 	fedVideos,
 	type FedIndicatorsState,
-	type FedNewsState
+	type FedNewsState,
+	type FedBalanceState
 } from './fed';
