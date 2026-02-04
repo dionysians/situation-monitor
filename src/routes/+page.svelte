@@ -31,7 +31,8 @@
 		refresh,
 		allNewsItems,
 		fedIndicators,
-		fedNews
+		fedNews,
+		fedBalance
 	} from '$lib/stores';
 	import {
 		fetchAllNews,
@@ -42,7 +43,8 @@
 		fetchLayoffs,
 		fetchWorldLeaders,
 		fetchFedIndicators,
-		fetchFedNews
+		fetchFedNews,
+		fetchFedBalance
 	} from '$lib/api';
 	import type { Prediction, WhaleTransaction, Contract, Layoff } from '$lib/api';
 	import type { CustomMonitor, WorldLeader } from '$lib/types';
@@ -120,17 +122,28 @@
 	}
 
 	async function loadFedData() {
-		if (!isPanelVisible('fed')) return;
+		if (!isPanelVisible('fed') && !isPanelVisible('printer')) return;
 		fedIndicators.setLoading(true);
 		fedNews.setLoading(true);
+		fedBalance.setLoading(true);
 		try {
-			const [indicatorsData, newsData] = await Promise.all([fetchFedIndicators(), fetchFedNews()]);
+			const [indicatorsData, newsData, balanceData] = await Promise.all([
+				fetchFedIndicators(),
+				fetchFedNews(),
+				fetchFedBalance()
+			]);
 			fedIndicators.setData(indicatorsData);
 			fedNews.setItems(newsData);
+			if (balanceData) {
+				fedBalance.setData(balanceData);
+			} else {
+				fedBalance.setLoading(false);
+			}
 		} catch (error) {
 			console.error('Failed to load Fed data:', error);
 			fedIndicators.setError(String(error));
 			fedNews.setError(String(error));
+			fedBalance.setError(String(error));
 		}
 	}
 
